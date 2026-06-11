@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout – PhenoBrasil</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="global.css">
+<style>
+.checkout-wrap { max-width: 1100px; margin: 3rem auto; padding: 0 2rem; display: grid; grid-template-columns: 1fr 380px; gap: 2rem; align-items: start; }
+@media (max-width: 900px) { .checkout-wrap { grid-template-columns: 1fr; } }
+
+/* FORM */
+.checkout-form-box { background: var(--bg2); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 4px; padding: 2rem; }
+.checkout-section-title { font-family: 'Barlow Condensed'; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin: 1.5rem 0 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+.checkout-section-title:first-child { margin-top: 0; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.form-grid .full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+.form-group label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.form-group input { background: var(--bg3); border: 1px solid var(--border); color: var(--white); padding: 0.7rem 1rem; font-family: 'Barlow', sans-serif; font-size: 0.9rem; border-radius: 2px; outline: none; transition: border-color 0.2s; }
+.form-group input:focus { border-color: var(--gold); }
+.form-group input:disabled { opacity: 0.5; cursor: not-allowed; }
+.form-group input.error { border-color: var(--red); }
+.field-error { font-size: 0.72rem; color: var(--red); display: none; }
+.field-error.visible { display: block; }
+
+/* SIDEBAR */
+.checkout-sidebar { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 1rem; }
+.resumo-box { background: var(--bg2); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 4px; padding: 1.5rem; }
+.resumo-box h3 { font-family: 'Barlow Condensed'; font-size: 1.2rem; font-weight: 800; text-transform: uppercase; margin-bottom: 1rem; }
+.resumo-item { display: flex; gap: 0.8rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.resumo-item:last-of-type { border-bottom: none; }
+.resumo-img { width: 44px; height: 44px; object-fit: cover; border-radius: 2px; border: 1px solid var(--border); flex-shrink: 0; background: var(--bg3); }
+.resumo-info { flex: 1; min-width: 0; }
+.resumo-info-name { font-family: 'Barlow Condensed'; font-size: 0.95rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.resumo-info-qty { font-size: 0.75rem; color: var(--muted); }
+.resumo-info-price { font-family: 'Barlow Condensed'; font-size: 0.95rem; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+.resumo-divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+.resumo-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 0.4rem; }
+.resumo-row span:first-child { color: var(--muted); }
+.resumo-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.resumo-total span:first-child { font-family: 'Barlow Condensed'; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.resumo-total span:last-child { font-family: 'Barlow Condensed'; font-size: 2rem; font-weight: 800; color: var(--gold); }
+
+/* FRETE */
+.frete-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 2px; padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+.frete-label { font-size: 0.78rem; color: var(--muted); }
+.frete-value { font-family: 'Barlow Condensed'; font-size: 0.9rem; font-weight: 700; color: var(--white); }
+
+/* BOTÃO */
+.btn-confirmar { width: 100%; background: var(--green); color: #fff; border: none; padding: 1rem; font-family: 'Barlow Condensed'; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; border-radius: 2px; transition: background 0.2s; margin-top: 0.5rem; }
+.btn-confirmar:hover { background: var(--green2); }
+.btn-confirmar:disabled { background: var(--bg3); color: var(--muted); cursor: not-allowed; }
+.btn-voltar { width: 100%; background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 0.7rem; font-family: 'Barlow Condensed'; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: all 0.2s; text-align: center; text-decoration: none; display: block; }
+.btn-voltar:hover { border-color: var(--gold); color: var(--gold); }
+
+/* VAZIO */
+.checkout-vazio { max-width: 500px; margin: 8rem auto; text-align: center; padding: 2rem; color: var(--muted); }
+.checkout-vazio h2 { font-family: 'Barlow Condensed'; font-size: 2rem; font-weight: 800; text-transform: uppercase; color: var(--white); margin-bottom: 0.5rem; }
+
+/* CEP LOADER */
+.cep-wrap { position: relative; }
+.cep-loading { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: var(--muted); display: none; }
+.cep-loading.visible { display: block; }
+</style>
+</head>
+<body>
+
+<div id="checkout-vazio" style="display:none">
+  <div class="checkout-vazio">
+    <div style="font-size:4rem;margin-bottom:1rem">🛒</div>
+    <h2>Carrinho Vazio</h2>
+    <p>Adicione produtos antes de finalizar o pedido.</p>
+    <a href="index.html" style="display:inline-block;margin-top:1.5rem;background:var(--green);color:#fff;padding:0.8rem 2rem;font-family:'Barlow Condensed';font-weight:700;text-transform:uppercase;border-radius:2px;text-decoration:none;">Ver Produtos</a>
+  </div>
+</div>
+
+<div id="checkout-main" style="display:none">
+  <div class="hero hero-green" style="padding:2rem;">
+    <h1 style="font-size:clamp(1.8rem,4vw,3rem)">Finalizar <span>Pedido</span></h1>
+  </div>
+
+  <div class="checkout-wrap">
+
+    <!-- FORMULÁRIO -->
+    <div class="checkout-form-box">
+
+      <div class="checkout-section-title">Dados do Destinatário</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nome completo *</label>
+          <input type="text" id="dest-nome" placeholder="Nome completo de quem vai receber">
+          <span class="field-error" id="err-dest-nome">Campo obrigatório</span>
+        </div>
+        <div class="form-group">
+          <label>CPF *</label>
+          <input type="text" id="dest-cpf" placeholder="000.000.000-00" maxlength="14">
+          <span class="field-error" id="err-dest-cpf">CPF inválido</span>
+        </div>
+        <div class="form-group">
+          <label>Telefone / WhatsApp *</label>
+          <input type="tel" id="dest-telefone" placeholder="(00) 00000-0000" maxlength="15">
+          <span class="field-error" id="err-dest-telefone">Campo obrigatório</span>
+        </div>
+      </div>
+
+      <div class="checkout-section-title">Endereço de Entrega</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>CEP *</label>
+          <div class="cep-wrap">
+            <input type="text" id="dest-cep" placeholder="00000-000" maxlength="9">
+            <span class="cep-loading" id="cep-loading">Buscando...</span>
+          </div>
+          <span class="field-error" id="err-dest-cep">CEP inválido</span>
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <input type="text" id="dest-estado" placeholder="UF" maxlength="2">
+        </div>
+        <div class="form-group full">
+          <label>Rua / Logradouro *</label>
+          <input type="text" id="dest-rua" placeholder="Rua, Avenida, etc.">
+          <span class="field-error" id="err-dest-rua">Campo obrigatório</span>
+        </div>
+        <div class="form-group">
+          <label>Número *</label>
+          <input type="text" id="dest-numero" placeholder="Nº">
+          <span class="field-error" id="err-dest-numero">Campo obrigatório</span>
+        </div>
+        <div class="form-group">
+          <label>Complemento</label>
+          <input type="text" id="dest-complemento" placeholder="Apto, Bloco, etc.">
+        </div>
+        <div class="form-group">
+          <label>Bairro *</label>
+          <input type="text" id="dest-bairro" placeholder="Bairro">
+          <span class="field-error" id="err-dest-bairro">Campo obrigatório</span>
+        </div>
+        <div class="form-group">
+          <label>Cidade *</label>
+          <input type="text" id="dest-cidade" placeholder="Cidade">
+          <span class="field-error" id="err-dest-cidade">Campo obrigatório</span>
+        </div>
+      </div>
+
+      <div class="checkout-section-title">Frete</div>
+      <div class="frete-box">
+        <div>
+          <div class="frete-label">Modalidade</div>
+          <div style="font-size:0.88rem;color:var(--white);margin-top:0.2rem">A combinar com o vendedor</div>
+        </div>
+        <div class="frete-value">—</div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem">O valor do frete será informado após confirmação do pedido.</div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="checkout-sidebar">
+      <div class="resumo-box">
+        <h3>Resumo</h3>
+        <div id="resumo-itens"></div>
+        <hr class="resumo-divider">
+        <div class="resumo-row"><span>Subtotal</span><span id="resumo-subtotal">R$ 0,00</span></div>
+        <div class="resumo-row"><span>Frete</span><span style="color:var(--muted)">A combinar</span></div>
+        <div class="resumo-total">
+          <span>Total</span>
+          <span id="resumo-total">R$ 0,00</span>
+        </div>
+      </div>
+
+      <button class="btn-confirmar" id="btn-confirmar" onclick="window.confirmarPedido()">
+        ✅ Confirmar Pedido
+      </button>
+      <a href="javascript:history.back()" class="btn-voltar">← Voltar</a>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+  import { renderNav, initCarrinho, initAuth } from './nav.js';
+  import { renderFooter } from './footer.js';
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  renderNav();
+  initCarrinho();
+  initAuth();
+  renderFooter();
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAJTlL-4piG67VOM_y480dhyib2qaF3Bso",
+    authDomain: "phenobrasil.firebaseapp.com",
+    projectId: "phenobrasil",
+    storageBucket: "phenobrasil.firebasestorage.app",
+    messagingSenderId: "825755980394",
+    appId: "1:825755980394:web:caad888821d128fb133013"
+  };
+  const app  = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  const CART_KEY = 'pheno_cart';
+  let carrinho = [];
+  let usuarioAtual = null;
+
+  // ── CARREGAR CARRINHO ─────────────────────────────────────
+  const carregarCarrinho = () => {
+    carrinho = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    if (!carrinho.length) {
+      document.getElementById('checkout-vazio').style.display = 'block';
+      return;
+    }
+    document.getElementById('checkout-main').style.display = 'block';
+    renderResumo();
+  };
+
+  const renderResumo = () => {
+    const wrap = document.getElementById('resumo-itens');
+    const total = carrinho.reduce((s, i) => s + (i.price * i.qty), 0);
+    wrap.innerHTML = carrinho.map(i => `
+      <div class="resumo-item">
+        <img class="resumo-img" src="${i.image || ''}" alt="" onerror="this.style.display='none'">
+        <div class="resumo-info">
+          <div class="resumo-info-name">${i.name}</div>
+          <div class="resumo-info-qty">${i.qty}x · R$ ${(i.price).toFixed(2).replace('.',',')}</div>
+        </div>
+        <div class="resumo-info-price">R$ ${(i.price * i.qty).toFixed(2).replace('.',',')}</div>
+      </div>`).join('');
+    const fmt = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+    document.getElementById('resumo-subtotal').textContent = fmt(total);
+    document.getElementById('resumo-total').textContent    = fmt(total);
+  };
+
+  // ── PRÉ-PREENCHER COM DADOS DO PERFIL ────────────────────
+  const preencherDadosPerfil = async (uid) => {
+    try {
+      const snap = await getDoc(doc(db, 'usuarios', uid));
+      if (!snap.exists()) return;
+      const d = snap.data();
+      const set = (id, val) => { if (val) document.getElementById(id).value = val; };
+      set('dest-nome',       d.nome);
+      set('dest-cpf',        d.cpf);
+      set('dest-telefone',   d.telefone);
+      set('dest-cep',        d.cep);
+      set('dest-rua',        d.rua);
+      set('dest-numero',     d.numero);
+      set('dest-complemento',d.complemento);
+      set('dest-bairro',     d.bairro);
+      set('dest-cidade',     d.cidade);
+      set('dest-estado',     d.estado);
+    } catch(_) {}
+  };
+
+  // ── AUTH ──────────────────────────────────────────────────
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { location.href = 'index.html'; return; }
+    usuarioAtual = user;
+    await preencherDadosPerfil(user.uid);
+  });
+
+  // ── CEP AUTOMÁTICO ────────────────────────────────────────
+  document.getElementById('dest-cep').addEventListener('input', async (e) => {
+    let val = e.target.value.replace(/\D/g, '');
+    if (val.length > 5) val = val.slice(0,5) + '-' + val.slice(5,8);
+    e.target.value = val;
+    if (val.replace(/\D/g,'').length === 8) {
+      document.getElementById('cep-loading').classList.add('visible');
+      try {
+        const res  = await fetch(`https://viacep.com.br/ws/${val.replace(/\D/g,'')}/json/`);
+        const data = await res.json();
+        if (!data.erro) {
+          document.getElementById('dest-rua').value    = data.logradouro || '';
+          document.getElementById('dest-bairro').value = data.bairro     || '';
+          document.getElementById('dest-cidade').value = data.localidade || '';
+          document.getElementById('dest-estado').value = data.uf         || '';
+          document.getElementById('dest-numero').focus();
+        }
+      } catch(_) {}
+      document.getElementById('cep-loading').classList.remove('visible');
+    }
+  });
+
+  // ── MÁSCARA CPF ───────────────────────────────────────────
+  document.getElementById('dest-cpf').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g,'').slice(0,11);
+    if (v.length > 9)      v = v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9);
+    else if (v.length > 6) v = v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6);
+    else if (v.length > 3) v = v.slice(0,3)+'.'+v.slice(3);
+    e.target.value = v;
+  });
+
+  // ── MÁSCARA TELEFONE ──────────────────────────────────────
+  document.getElementById('dest-telefone').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g,'').slice(0,11);
+    if (v.length > 10)     v = '('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);
+    else if (v.length > 6) v = '('+v.slice(0,2)+') '+v.slice(2,6)+'-'+v.slice(6);
+    else if (v.length > 2) v = '('+v.slice(0,2)+') '+v.slice(2);
+    e.target.value = v;
+  });
+
+  // ── VALIDAÇÃO ─────────────────────────────────────────────
+  const obrigatorios = [
+    { id: 'dest-nome',     err: 'err-dest-nome' },
+    { id: 'dest-cpf',      err: 'err-dest-cpf' },
+    { id: 'dest-telefone', err: 'err-dest-telefone' },
+    { id: 'dest-cep',      err: 'err-dest-cep' },
+    { id: 'dest-rua',      err: 'err-dest-rua' },
+    { id: 'dest-numero',   err: 'err-dest-numero' },
+    { id: 'dest-bairro',   err: 'err-dest-bairro' },
+    { id: 'dest-cidade',   err: 'err-dest-cidade' },
+  ];
+
+  const validar = () => {
+    let ok = true;
+    obrigatorios.forEach(({ id, err }) => {
+      const el    = document.getElementById(id);
+      const errEl = document.getElementById(err);
+      const vazio = !el.value.trim();
+      el.classList.toggle('error', vazio);
+      errEl.classList.toggle('visible', vazio);
+      if (vazio) ok = false;
+    });
+    // CPF básico
+    const cpf = document.getElementById('dest-cpf').value.replace(/\D/g,'');
+    if (cpf.length !== 11) {
+      document.getElementById('dest-cpf').classList.add('error');
+      document.getElementById('err-dest-cpf').classList.add('visible');
+      ok = false;
+    }
+    return ok;
+  };
+
+  // ── CONFIRMAR PEDIDO ──────────────────────────────────────
+  window.confirmarPedido = async () => {
+    if (!validar()) return;
+    if (!usuarioAtual) { location.href = 'index.html'; return; }
+
+    const btn = document.getElementById('btn-confirmar');
+    btn.disabled = true; btn.textContent = 'Salvando...';
+
+    try {
+      // Valida estoque
+      const problemas = [];
+      for (const item of carrinho) {
+        let snap = await getDoc(doc(db, 'products', item.id));
+        if (!snap.exists()) snap = await getDoc(doc(db, 'loja_produtos', item.id));
+        if (!snap.exists()) { problemas.push(`"${item.name}" não existe mais.`); continue; }
+        const d = snap.data();
+        if (d.status === 'inativo')                             problemas.push(`"${item.name}" está indisponível.`);
+        else if (d.status === 'esgotado' || d.estoque === 0)   problemas.push(`"${item.name}" está esgotado.`);
+        else if (d.estoque !== undefined && d.estoque < item.qty) problemas.push(`"${item.name}" tem apenas ${d.estoque} unidade(s).`);
+      }
+      if (problemas.length) {
+        alert('⚠️ Problema no pedido:\n\n' + problemas.join('\n'));
+        btn.disabled = false; btn.textContent = '✅ Confirmar Pedido';
+        return;
+      }
+
+      const total = carrinho.reduce((s, i) => s + (i.price * i.qty), 0);
+      const destinatario = {
+        nome:        document.getElementById('dest-nome').value.trim(),
+        cpf:         document.getElementById('dest-cpf').value.trim(),
+        telefone:    document.getElementById('dest-telefone').value.trim(),
+        cep:         document.getElementById('dest-cep').value.trim(),
+        rua:         document.getElementById('dest-rua').value.trim(),
+        numero:      document.getElementById('dest-numero').value.trim(),
+        complemento: document.getElementById('dest-complemento').value.trim(),
+        bairro:      document.getElementById('dest-bairro').value.trim(),
+        cidade:      document.getElementById('dest-cidade').value.trim(),
+        estado:      document.getElementById('dest-estado').value.trim(),
+      };
+
+      const ref = await addDoc(collection(db, 'pedidos'), {
+        userId:       usuarioAtual.uid,
+        userEmail:    usuarioAtual.email,
+        itens:        carrinho.map(i => ({ id: i.id, name: i.name, type: i.type || '', price: i.price, qty: i.qty, image: i.image || '' })),
+        total,
+        destinatario,
+        endereco:     destinatario,
+        frete:        'a combinar',
+        status:       'pendente',
+        criadoEm:     serverTimestamp(),
+      });
+
+      // Limpa carrinho
+      localStorage.setItem('pheno_cart', '[]');
+      window.dispatchEvent(new Event('cart-updated'));
+
+      // Redireciona para confirmação
+      location.href = `confirmacao.html?id=${ref.id}`;
+
+    } catch (err) {
+      alert('Erro ao confirmar pedido: ' + err.message);
+      btn.disabled = false; btn.textContent = '✅ Confirmar Pedido';
+    }
+  };
+
+  carregarCarrinho();
+</script>
+</body>
+</html>
